@@ -2,26 +2,48 @@ name: Ronaldo Shorts Daily
 on:
   workflow_dispatch:
   schedule:
+    # Daily at 12:30 UTC. Change this cron later if you prefer another time.
     - cron: "30 12 * * *"
 permissions:
   contents: read
+  actions: write
+concurrency:
+  group: ronaldo-shorts-daily
+  cancel-in-progress: false
 jobs:
-  discover:
+  verify-and-discover:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install system tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install -r requirements.txt
-      - name: YouTube first, then other providers
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+      - name: Syntax check
+        run: python -m compileall -q discover.py app.py editor.py validate_project.py
+      - name: Project preflight
+        run: python validate_project.py
+      - name: Discover Ronaldo media (YouTube first)
         env:
           YOUTUBE_DATA_API_KEY: ${{ secrets.YOUTUBE_DATA_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
-        run: python discover.py --limit 80
-      - uses: actions/upload-artifact@v4
+        run: python discover.py --limit 120
+      - name: Upload discovery report
+        uses: actions/upload-artifact@v4
         with:
-          name: ronaldo-candidates
-          path: output/
+          name: ronaldo-candidates-${{ github.run_number }}
+          path: |
+            output/candidates.json
+            output/candidates.csv
+          if-no-files-found: error
           retention-days: 14

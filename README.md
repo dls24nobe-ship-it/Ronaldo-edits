@@ -25,7 +25,7 @@ The project is prepared to run without placing secrets in the repository. API-ke
 
 If a provider is unavailable or a key is missing, the other providers still run. Search order remains YouTube first.
 
-## Setup (Windows PowerShell)
+## Desktop setup (optional)\n\n## Setup (Windows PowerShell)
 1. Install Python 3.11+ and FFmpeg (including ffprobe).
 2. Open this repository folder in PowerShell.
 3. Run:

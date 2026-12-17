@@ -8,6 +8,9 @@ APPROVED={"owned","licensed","permission_granted"}
 def validate(item,label):
     errors=[]
     name=item.get("filename")
+    if name and (Path(name).name != name or name in (".", "..")):
+        errors.append(f"{label}: unsafe filename {name!r}")
+        name=""
     if not name: errors.append(f"{label}: missing filename")
     if item.get("rights_status") not in APPROVED: errors.append(f"{label} {name}: rights_status is not approved")
     if not item.get("rights_holder"): errors.append(f"{label} {name}: rights_holder missing")

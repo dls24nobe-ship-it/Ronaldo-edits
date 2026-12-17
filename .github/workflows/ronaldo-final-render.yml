@@ -22,10 +22,10 @@ jobs:
       - name: Download source footage
         run: |
           curl -L --fail --retry 5 --retry-delay 3 "https://upload.wikimedia.org/wikipedia/commons/7/77/All_48_goals_of_Cristiano_Ronaldo%2C_in_35_league_matches_for_Real_Madrid_%282014-15%29.ogv" -o source.ogv
-      - name: Get the exact MONTAGEM XONADA audio
+      - name: Get official MONTAGEM XONADA audio from DJ Javi26
         run: |
           yt-dlp --no-playlist -f bestaudio -x --audio-format m4a --audio-quality 0 \
-            -o "montagem-xonada.%(ext)s" "https://www.youtube.com/watch?v=pUklUX8ITeo"
+            -o "montagem-xonada.%(ext)s" "https://audiomack.com/djjavi26/song/montagem-xonada"
           test -s montagem-xonada.m4a
           ffprobe -v error -show_entries format=duration -of default=nw=1 montagem-xonada.m4a
       - name: Render Ronaldo edit with the real track

@@ -8,6 +8,7 @@ on:
       - 'styles.css'
       - 'manifest.webmanifest'
       - 'sw.js'
+      - 'icons/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:
@@ -25,7 +26,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check mobile JavaScript syntax\n        run: node --check app.js\n      - uses: actions/configure-pages@v5
+      - name: Check mobile JavaScript syntax
+        run: node --check app.js
+      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .

@@ -1,8 +1,5 @@
 name: Ronaldo Pro Edit
 on:
-  push:
-    paths:
-      - ".github/workflows/ronaldo-pro-edit.yml"
   workflow_dispatch:
 permissions:
   contents: read

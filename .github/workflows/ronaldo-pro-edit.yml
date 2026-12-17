@@ -10,7 +10,7 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 36
     steps:
       - uses: actions/checkout@v4
       - name: Install FFmpeg and Python dependencies

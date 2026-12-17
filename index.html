@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090d18"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Mobile-first Ronaldo Shorts editor">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-192.png"><link rel="stylesheet" href="styles.css">
+  <title>Ronaldo Edits Studio</title>
+</head>
+<body>
+<header class="topbar"><div class="brand"><span class="brand-icon">R</span><div><strong>RONALDO EDITS</strong><small>MOBILE STUDIO</small></div></div><button id="installBtn" class="ghost" hidden>Install app</button></header>
+<main>
+<section class="hero"><div class="eyebrow">CR7 • SHORTS CREATOR</div><h1>Make every moment<br><span>cinematic.</span></h1><p>Build vertical 9:16 edits directly on your phone.</p></section>
+<section class="panel">
+  <div class="section-head"><div><span class="step">01</span><h2>Your footage</h2></div><span class="muted" id="clipCount">0 clips</span></div>
+  <label class="upload" for="clipInput"><span class="upload-plus">＋</span><strong>Add video clips</strong><small>Choose videos from your phone</small></label>
+  <input id="clipInput" type="file" accept="video/*" multiple hidden>
+  <div id="clipList" class="clip-list"><div class="empty">Your selected clips will appear here.</div></div>
+</section>
+<section class="panel">
+  <div class="section-head"><div><span class="step">02</span><h2>Soundtrack</h2></div><span class="muted">Your own / licensed audio</span></div>
+  <label class="upload compact" for="musicInput"><span class="upload-plus">♫</span><strong id="musicName">Add music track</strong><small>MP3, M4A or WAV</small></label>
+  <input id="musicInput" type="file" accept="audio/*" hidden>
+  <div class="field-row"><label for="bpmInput">Music BPM (optional)</label><input id="bpmInput" type="number" min="50" max="220" placeholder="e.g. 128"></div>
+  <p class="hint">Enter the track BPM to align clip changes to the beat. Leave blank for evenly timed cuts.</p>
+</section>
+<section class="panel">
+  <div class="section-head"><div><span class="step">03</span><h2>Edit style</h2></div></div>
+  <div class="control-grid">
+    <label>Duration<select id="duration"><option value="30">30 seconds</option><option value="35" selected>35 seconds</option><option value="40">40 seconds</option><option value="45">45 seconds</option></select></label>
+    <label>Visual look<select id="look"><option value="cinematic">Cinematic</option><option value="dramatic">Dramatic</option><option value="vibrant">Vibrant</option><option value="clean">Clean</option></select></label>
+    <label>Output<select id="resolution"><option value="1080">1080p vertical</option><option value="720">720p vertical (faster)</option></select></label>
+    <label>Speed<select id="defaultSpeed"><option value="1">Normal</option><option value="0.75">Slow motion 0.75×</option><option value="0.5">Slow motion 0.5×</option><option value="1.25">Fast 1.25×</option><option value="1.5">Fast 1.5×</option></select></label>
+  </div>
+</section>
+<section class="panel">
+  <div class="section-head"><div><span class="step">04</span><h2>Preview & export</h2></div></div>
+  <div class="preview-wrap"><canvas id="preview" width="360" height="640"></canvas><div id="previewEmpty">Your 9:16 preview<br>will appear here</div></div>
+  <div class="progress-wrap" id="progressWrap" hidden><div class="progress"><span id="progressBar"></span></div><small id="progressText">Preparing render…</small></div>
+  <button id="renderBtn" class="primary" disabled>✦ Render my Short</button>
+  <a id="downloadBtn" class="download" hidden download="ronaldo-short.mp4">Save video to phone</a>
+  <p id="status" class="status" aria-live="polite">Add at least one clip and a soundtrack to begin.</p>
+</section>
+<section class="notice"><strong>Rights reminder</strong><p>Use footage and music you own or have permission to use. A YouTube search result or edit effect does not grant reuse rights. This mobile editor processes selected files in your browser; large videos may be slow on older phones.</p></section>
+</main>
+<footer>RONALDO EDITS STUDIO · MADE FOR MOBILE</footer>
+<script src="app.js"></script>
+</body></html>

@@ -1,52 +1,84 @@
-# RONALDO EDITS — Ronaldo Shorts AI
+# Ronaldo Shorts AI
 
-Daily production toolkit for **Cristiano Ronaldo only**.
+A Ronaldo-only, YouTube-first discovery and Shorts-production project.
 
-## Defaults
-- One Short per day; 30–45 seconds.
-- 9:16 vertical, 1080×1920, 30 fps.
-- Discovery priority: **YouTube first**, then Wikimedia Commons, Pexels, Pixabay, and Internet Archive.
-- Cinematic montage with music beat analysis, beat-aligned cuts, speed changes, zooms, color grade, impact flashes and audio fade.
-- Search is not a reuse license. The project does not bypass YouTube restrictions or download random YouTube videos.
+## What it does
+- Searches for **Cristiano Ronaldo** content, with YouTube as the first-priority source.
+- Searches additional sources in this order: Wikimedia Commons, Openverse, Pexels, Pixabay, and Internet Archive.
+- Saves candidate metadata to `output/candidates.json` and `output/candidates.csv`.
+- Renders a 30–45 second vertical 1080×1920 video from locally supplied, rights-cleared footage.
+- Detects music beats and uses them to guide cut timing.
+- Keeps downloading and public publishing disabled by default.
 
-## Sources and rights
-1. YouTube Data API searches Ronaldo-related clips first. The API's Creative Commons filter is only a discovery signal; it does not prove that the uploader owns match footage or audio.
-2. Wikimedia Commons search returns file pages and license metadata. Verify the file page and attribution requirements.
-3. Pexels and Pixabay require their respective API keys. Review each asset's current license and restrictions.
-4. Internet Archive search is supplementary. A record's presence there does not prove public-domain status; inspect its rights metadata and source.
+## Important: keys are added later
+The project is prepared to run without placing secrets in the repository. API-key fields are blank in `.env.example`. Add keys later as local `.env` values or GitHub Actions secrets. Never commit `.env`, OAuth tokens, or client-secret files.
 
-Only files placed in `approved_clips/` with a corresponding `rights_manifest.json` entry can be rendered. Music must also be original or licensed for the intended YouTube use. Editing, cropping, slow motion, or adding music does not remove copyright.
+### Search providers
+| Priority | Provider | Key required? | Notes |
+|---|---|---:|---|
+| 1 | YouTube Data API v3 | Yes | Search metadata only; CC filter is not proof of ownership or permission |
+| 2 | Wikimedia Commons | No | Reads file pages and license metadata |
+| 3 | Openverse | No | Third-party index; verify original source and license |
+| 4 | Pexels | Yes | Stock footage; may not depict Ronaldo |
+| 5 | Pixabay | Yes | Stock footage; may not depict Ronaldo |
+| 6 | Internet Archive | No | Verify rights at the item/source level |
 
-## Install (Windows PowerShell)
-Install Python 3.11+ and FFmpeg (including ffprobe), then:
+If a provider is unavailable or a key is missing, the other providers still run. Search order remains YouTube first.
+
+## Setup (Windows PowerShell)
+1. Install Python 3.11+ and FFmpeg (including ffprobe).
+2. Open this repository folder in PowerShell.
+3. Run:
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
-Fill in API keys in `.env`. Then:
+4. Add API keys later when ready.
+5. Test the project structure:
 ```powershell
-python discover.py
-python app.py --no-upload
+python validate_project.py
 ```
+6. Run discovery:
+```powershell
+python discover.py --limit 120
+```
+7. Open `output/candidates.csv` or `output/candidates.json` and review candidate rights manually.
 
-## API keys
-- `YOUTUBE_DATA_API_KEY`: Google Cloud → enable YouTube Data API v3 → create API key.
-- `PEXELS_API_KEY`: Pexels API.
-- `PIXABAY_API_KEY`: Pixabay API.
-Wikimedia Commons and Internet Archive discovery do not require keys.
+## Rendering
+Put only footage you own or have written permission to reuse in `approved_clips/`. Put original or appropriately licensed music in `assets/music/`. Copy `rights_manifest.example.json` to `rights_manifest.json`, then fill in the exact filenames and rights details. Run:
+```powershell
+python app.py
+```
+Output: `output/ronaldo_short.mp4`.
+
+## Rights and safety gates
+Search results are leads, not reusable assets. The software does not download YouTube videos, bypass access controls, or infer permission from a Creative Commons search filter. All results start as `REVIEW_REQUIRED`. Only manually approved local clips and music listed in `rights_manifest.json` can be rendered. Do not use match broadcasts, broadcaster footage, music, or other protected media without the required rights. Editing, cropping, speed changes, and adding effects do not remove copyright.
 
 ## GitHub Actions
-Add the three API keys as Actions secrets. Run **Actions → Ronaldo Shorts Daily → Run workflow** for a test. Scheduled run: 12:30 UTC (17:00 Kabul). GitHub may delay scheduled jobs.
+The workflow runs discovery on a daily schedule and can also be started manually from **Actions → Ronaldo Shorts Daily → Run workflow**. Add secrets later:
+- `YOUTUBE_DATA_API_KEY`
+- `PEXELS_API_KEY`
+- `PIXABAY_API_KEY`
 
-The daily workflow searches sources and saves a JSON report. Rendering is performed only after rights-cleared media and licensed music are supplied. Automatic public publishing is intentionally disabled until OAuth and a reviewed upload workflow are configured.
+The workflow uploads the discovery report as an artifact. It does not automatically download, render from unreviewed results, or publish publicly.
 
-## Folder workflow
-- `approved_clips/`: only footage you own or have permission to reuse.
-- `assets/music/`: original or licensed music.
-- `rights_manifest.json`: exact clip and music rights records; start from `rights_manifest.example.json`.
-- `output/`: rendered MP4 and discovery report.
+## Project structure
+```
+.
+├── .github/workflows/daily.yml
+├── approved_clips/              # user-supplied, rights-cleared clips only
+├── assets/music/                # licensed/original music only
+├── output/                      # discovery reports and rendered video
+├── discover.py                  # YouTube-first multi-source discovery
+├── app.py                       # beat-aware FFmpeg renderer
+├── validate_project.py          # local setup and manifest checks
+├── rights_manifest.example.json
+├── requirements.txt
+├── .env.example
+└── LICENSES_AND_RIGHTS.md
+```
 
-## Notes
-No guarantee of monetization, copyright clearance, or uninterrupted GitHub schedule. Never commit API keys, OAuth tokens, or private credentials.
+No API keys are needed to create or inspect the project. Keys are only needed for the providers that require them. No guarantee of monetization or copyright clearance is made.

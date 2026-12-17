@@ -1,20 +1,16 @@
 {
-  "clips": [
-    {
-      "filename": "ronaldo_clip_01.mp4",
-      "rights_status": "permission_granted",
-      "rights_holder": "Rights holder",
-      "permission_reference": "Written permission or license URL",
-      "allowed_platforms": ["YouTube"],
-      "commercial_use": false
-    }
-  ],
+  "clips": [],
   "music": {
-    "filename": "licensed_track.mp3",
-    "rights_status": "licensed",
-    "rights_holder": "Music creator/provider",
-    "permission_reference": "License URL or written permission",
-    "allowed_platforms": ["YouTube"],
-    "commercial_use": false
-  }
+    "filename": "",
+    "rights_status": "REVIEW_REQUIRED",
+    "rights_holder": "",
+    "rights_holder_verified": false,
+    "permission_reference": "",
+    "allowed_platforms": [],
+    "commercial_use": false,
+    "modifications_allowed": false,
+    "rights_expiry": "",
+    "attribution": ""
+  },
+  "_instructions": "Add only assets you own or have documented permission to use. Each clip must include the same rights fields as the music entry. A search result or Creative Commons filter alone is not sufficient evidence."
 }

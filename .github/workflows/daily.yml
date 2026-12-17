@@ -2,7 +2,7 @@ name: Ronaldo Shorts Daily
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 16 * * *"
+    - cron: "30 15 * * *"
 permissions:
   contents: write
   actions: write
@@ -85,14 +85,14 @@ jobs:
       - name: Quality control
         if: steps.readiness.outputs.ready == 'true'
         run: python quality_check.py
-      - name: Publish publicly to YouTube Shorts
+      - name: Upload as unlisted at 8:00 PM Kabul
         if: steps.readiness.outputs.ready == 'true'
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
-        run: python publish.py
+        run: python publish.py unlisted
       - name: Save published-video history
         if: steps.readiness.outputs.ready == 'true'
         run: |

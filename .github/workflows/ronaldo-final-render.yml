@@ -1,32 +1,31 @@
-name: Ronaldo Complete Goal Pro Short
+name: Ronaldo Multi-Clip Edit
 on:
   push:
     paths:
       - '.github/workflows/ronaldo-final-render.yml'
-      - 'single_goal_edit.py'
+      - 'scan_sources.py'
+      - 'multi_clip_edit.py'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  render:
+  scan:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
       - name: Install FFmpeg
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg python3
-      - name: Download source footage
+      - name: Download Ronaldo footage
         run: |
-          curl -L --fail --retry 5 --retry-delay 3 "https://upload.wikimedia.org/wikipedia/commons/7/77/All_48_goals_of_Cristiano_Ronaldo%2C_in_35_league_matches_for_Real_Madrid_%282014-15%29.ogv" -o source.ogv
-      - name: Render silent Ronaldo edit synced to MONTAGEM XONADA beat grid (130 BPM)
-        run: |
-          python3 single_goal_edit.py --input source.ogv --start 124.5 --end 132.0 --bpm 130 --output ronaldo-montagem-xonada-beat-sync-silent.mp4
-          ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of json ronaldo-montagem-xonada-beat-sync-silent.mp4
+          curl -L --fail --retry 5 --retry-delay 3 "https://upload.wikimedia.org/wikipedia/commons/7/77/All_48_goals_of_Cristiano_Ronaldo%2C_in_35_league_matches_for_Real_Madrid_%282014-15%29.ogv" -o goals.ogv
+          curl -L --fail --retry 5 --retry-delay 3 "https://upload.wikimedia.org/wikipedia/commons/8/86/Real_Madrid%27s_thank_you_video_on_Cristiano_Ronaldo%27s_contribution.ogv" -o tribute.ogv
+      - name: Generate visual review sheets
+        run: python3 scan_sources.py
       - uses: actions/upload-artifact@v4
         with:
-          name: ronaldo-montagem-xonada-beat-sync-silent
-          path: ronaldo-montagem-xonada-beat-sync-silent.mp4
+          name: ronaldo-source-contact-sheets
+          path: contact/*.jpg
           retention-days: 7

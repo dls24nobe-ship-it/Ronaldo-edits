@@ -42,7 +42,7 @@ def main():
         if text and text not in credits: credits.append(text)
     config_path=ROOT/"publish_config.json"
     cfg=json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
-    title=(cfg.get("title") or "Cristiano Ronaldo — Unforgettable Moment #shorts")[:100]
+    title=(cfg.get("title") or "Cristiano Ronaldo — Unforgettable Moment #shorts").replace("{date}",time.strftime("%Y-%m-%d",time.gmtime()))[:100]
     description=cfg.get("description") or "Cristiano Ronaldo edit.\n\n#Ronaldo #CristianoRonaldo #Shorts"
     if credits: description+="\n\nCredits:\n"+"\n".join(credits)
     description+="\n\n<!-- ronaldo-edits-sha256:"+digest+" -->"

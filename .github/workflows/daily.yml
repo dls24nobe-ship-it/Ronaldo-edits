@@ -2,7 +2,7 @@ name: Ronaldo Shorts Daily
 on:
   workflow_dispatch:
   schedule:
-    - cron: "30 12 * * *"
+    - cron: "0 16 * * *"
 permissions:
   contents: write
   actions: write

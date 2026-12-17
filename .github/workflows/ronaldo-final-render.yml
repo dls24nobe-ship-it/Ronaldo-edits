@@ -21,32 +21,37 @@ jobs:
       - name: Download source footage
         run: |
           curl -L --fail --retry 5 --retry-delay 3 "https://upload.wikimedia.org/wikipedia/commons/7/77/All_48_goals_of_Cristiano_Ronaldo%2C_in_35_league_matches_for_Real_Madrid_%282014-15%29.ogv" -o source.ogv
-      - name: Create 128 BPM hype soundtrack
+      - name: Create original 130 BPM phonk-style backing track
         run: |
           cat > make_music.py <<'PY'
           import math, random, wave, struct
-          sr=44100; bpm=128; duration=20; n=sr*duration
-          random.seed(19)
-          out=[]
-          for i in range(n):
-              t=i/sr; beat=60/bpm; phase=t%beat; bar=int(t/(beat*4))
+          sr=44100; bpm=130; duration=20; beat=60/bpm
+          random.seed(42); frames=[]
+          melody=[659.25,783.99,987.77,783.99,587.33,698.46,880.00,698.46]
+          for i in range(sr*duration):
+              t=i/sr; p=t%beat; bar=int(t/(beat*4))
               kick=0.0
-              if phase<0.22:
-                  kick=0.75*math.sin(2*math.pi*(48+42*math.exp(-phase*28))*t)*math.exp(-phase*18)
-              sn=0.0
-              p=(t%(beat*2))
-              if beat*0.94<p<beat*1.12 or beat*1.94<p<beat*2:
-                  q=p%(beat)
-                  sn=(random.random()*2-1)*0.19*math.exp(-(q-beat*0.94)*22)
-              hat=0.0
-              hp=t%(beat/2)
-              if hp<0.035: hat=(random.random()*2-1)*0.065*(1-hp/0.035)
-              notes=[55,65.41,73.42,82.41]
-              bass=0.12*math.sin(2*math.pi*notes[bar%4]*t)* (0.7+0.3*math.sin(2*math.pi*t/4))
-              x=max(-0.92,min(0.92,kick+sn+hat+bass))
-              out.append(struct.pack('<h',int(x*32767)))
+              if p<0.18:
+                  kick=0.82*math.sin(2*math.pi*(52-18*p)*t)*math.exp(-p*22)
+              sn=0.0; sp=t%(beat*2)
+              if beat*0.98<sp<beat*1.15:
+                  q=sp-beat*0.98
+                  sn=(random.random()*2-1)*0.25*math.exp(-q*28)
+              hat=0.0; hp=t%(beat/2)
+              if hp<0.025: hat=(random.random()*2-1)*0.10*(1-hp/0.025)
+              # Short metallic cowbell phrase on the off-beats.
+              step=int(t/(beat/2))%8
+              mp=t%(beat/2)
+              bell=0.0
+              if mp<0.16:
+                  freq=melody[(step+bar*2)%len(melody)]
+                  bell=0.12*(math.sin(2*math.pi*freq*t)+0.45*math.sin(2*math.pi*freq*2.01*t))*math.exp(-mp*13)
+              bassfreq=[55.0,55.0,65.41,49.0][bar%4]
+              bass=0.18*math.sin(2*math.pi*bassfreq*t)*(0.7+0.3*math.sin(2*math.pi*t/4))
+              x=max(-0.94,min(0.94,kick+sn+hat+bell+bass))
+              frames.append(struct.pack('<h',int(x*32767)))
           with wave.open('soundtrack.wav','wb') as f:
-              f.setnchannels(1); f.setsampwidth(2); f.setframerate(sr); f.writeframes(b''.join(out))
+              f.setnchannels(1); f.setsampwidth(2); f.setframerate(sr); f.writeframes(b''.join(frames))
           PY
           python3 make_music.py
           ffmpeg -y -i soundtrack.wav -c:a aac -b:a 192k soundtrack.m4a

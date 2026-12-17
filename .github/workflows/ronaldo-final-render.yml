@@ -27,6 +27,6 @@ jobs:
           ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of json ronaldo-montagem-xonada-beat-sync-silent.mp4
       - uses: actions/upload-artifact@v4
         with:
-          name: ronaldo-montagem-xonada-review
-          path: ronaldo-montagem-xonada-review.mp4
+          name: ronaldo-montagem-xonada-beat-sync-silent
+          path: ronaldo-montagem-xonada-beat-sync-silent.mp4
           retention-days: 7

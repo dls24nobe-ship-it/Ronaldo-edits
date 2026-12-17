@@ -1,6 +1,6 @@
 """Upload one quality-checked, rights-cleared Short to the authorized YouTube channel."""
 from __future__ import annotations
-import hashlib,json,os,sys,time
+import hashlib,json,os,sys,time,subprocess
 from pathlib import Path
 import requests
 ROOT=Path(__file__).parent

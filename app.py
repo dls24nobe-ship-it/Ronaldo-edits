@@ -1,6 +1,7 @@
 """Beat-synced cinematic Shorts renderer. Uses only locally approved media."""
 from __future__ import annotations
-import argparse, json, shutil, subprocess
+import argparse, json, shutil, subprocess, random
+from datetime import date
 from pathlib import Path
 import librosa
 import numpy as np
@@ -25,6 +26,10 @@ def beat_cuts(audio_path:Path,duration:float):
     cuts.append(float(duration))
     bpm=float(np.asarray(tempo).reshape(-1)[0])
     return cuts,bpm
+
+def media_duration(path:Path)->float:
+    result=subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(path)],capture_output=True,text=True,check=True)
+    return max(0.0,float(result.stdout.strip()))
 
 def video_filter(effect:str, speed:float, segment_duration:float):
     fps=30
@@ -68,14 +73,20 @@ def main():
         path=CLIPS/name
         if path.is_file(): selected.append((path,item))
     if not selected: raise RuntimeError("No approved local clips found in approved_clips/.")
+    # Stable daily seed: each scheduled run gets a new clip order and trim selection,
+    # while rerunning the same date remains reproducible.
+    rng=random.Random(date.today().isoformat())
+    rng.shuffle(selected)
+    clip_durations={path:media_duration(path) for path,_ in selected}
     cuts,bpm=beat_cuts(music,duration)
     segments=[]
     for idx,(start,end) in enumerate(zip(cuts,cuts[1:])):
         src,item=selected[idx%len(selected)]
         segment_duration=end-start
-        trim=max(0,float(item.get("start_seconds",0)))
         speed=max(.5,min(2.0,float(item.get("speed",1.0))))
-        effect=item.get("effect",cfg.get("look","cinematic"))
+        max_start=max(0.0,clip_durations[src]-min(clip_durations[src],segment_duration*speed)-0.15)
+        trim=max(0.0,min(max_start,float(item.get("start_seconds",rng.uniform(0,max_start) if max_start else 0))))
+        effect=item.get("effect") or rng.choice(["cinematic","dramatic","vibrant","clean"])
         dest=OUT/f"edit_{idx:03}.mp4"
         vf=video_filter(effect,speed,segment_duration)
         run(["ffmpeg","-y","-stream_loop","-1","-ss",str(trim),"-i",str(src),"-t",str(segment_duration*speed),

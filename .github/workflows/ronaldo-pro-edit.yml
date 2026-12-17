@@ -78,7 +78,7 @@ jobs:
           printf "file 'c1.mp4'\nfile 'c2.mp4'\nfile 'c3.mp4'\nfile 'c4.mp4'\nfile 'c5.mp4'\nfile 'c6.mp4'\n" > clips.txt
           ffmpeg -y -f concat -safe 0 -i clips.txt -i beat.wav -map 0:v:0 -map 1:a:0 \
             -t 28 -r 30 -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p \
-            -c:a aac -b:a 192k -af "volume=1.0,afade=t=in:st=0:d=.15,afade=t=out:st=27.5:d=.5" \
+            -c:a aac -b:a 192k -af "volume=1.0,afade=t=in:st=0:d=0.15,afade=t=out:st=27.5:d=0.5" \
             -movflags +faststart ronaldo-pro-edit.mp4
           ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height -of json ronaldo-pro-edit.mp4
       - name: Upload finished edit

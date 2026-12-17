@@ -9,9 +9,9 @@ on:
 permissions:
   contents: read
 jobs:
-  scan:
+  render:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Install FFmpeg
@@ -21,11 +21,11 @@ jobs:
       - name: Download Ronaldo footage
         run: |
           curl -L --fail --retry 5 --retry-delay 3 "https://upload.wikimedia.org/wikipedia/commons/7/77/All_48_goals_of_Cristiano_Ronaldo%2C_in_35_league_matches_for_Real_Madrid_%282014-15%29.ogv" -o goals.ogv
-          curl -L --fail --retry 5 --retry-delay 3 "https://upload.wikimedia.org/wikipedia/commons/8/86/Real_Madrid%27s_thank_you_video_on_Cristiano_Ronaldo%27s_contribution.ogv" -o tribute.ogv
-      - name: Generate visual review sheets
-        run: python3 scan_sources.py
-      - uses: actions/upload-artifact@v4
+      - name: Render silent multi-clip edit
+        run: python3 multi_clip_edit.py
+      - name: Upload final video
+        uses: actions/upload-artifact@v4
         with:
-          name: ronaldo-source-contact-sheets
-          path: contact/*.jpg
+          name: ronaldo-multi-clip-edit-silent
+          path: Ronaldo_Multi_Clip_Edit_Silent.mp4
           retention-days: 7

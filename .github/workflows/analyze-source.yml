@@ -1,0 +1,32 @@
+name: Analyze Ronaldo Source
+on:
+  push:
+    paths:
+      - '.github/workflows/analyze-source.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg imagemagick
+      - name: Download source compilation
+        run: |
+          curl -L --fail --retry 5 --retry-delay 3 "https://upload.wikimedia.org/wikipedia/commons/7/77/All_48_goals_of_Cristiano_Ronaldo%2C_in_35_league_matches_for_Real_Madrid_%282014-15%29.ogv" -o source.ogv
+      - name: Build timestamped contact sheets
+        run: |
+          mkdir frames
+          duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 source.ogv)
+          echo "SOURCE_DURATION=$duration"
+          ffmpeg -hide_banner -loglevel error -i source.ogv -vf "fps=1/2,scale=240:135,drawtext=fontcolor=white:fontsize=18:box=1:boxcolor=black@0.7:text='%{pts\\:hms}':x=5:y=5" frames/frame-%04d.jpg
+          montage frames/frame-*.jpg -tile 4x -geometry 240x135+3+3 contact-sheet.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ronaldo-source-contact-sheet
+          path: contact-sheet.jpg
+          retention-days: 7

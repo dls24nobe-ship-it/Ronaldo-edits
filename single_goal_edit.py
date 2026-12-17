@@ -31,7 +31,7 @@ def main():
 
     # The teaser is reversed from the actual scoring moment, not an unrelated shot.
     teaser = "_goal_reverse_teaser.mp4"
-    run(["ffmpeg","-y","-ss","4.55","-t","0.72","-i",raw,"-an","-vf",
+    run(["ffmpeg","-y","-ss","4.0","-t","0.5","-i",raw,"-an","-vf",
          "reverse,setpts=0.78*(PTS-STARTPTS),"
          "crop=w=iw/1.78:h=ih:x='(iw-ow)*0.52':y=0,"
          "scale=1080:1920,eq=contrast=1.38:saturation=1.55,"
@@ -46,7 +46,7 @@ def main():
       "[0:v]trim=start=4.45:end=5.45,setpts=1.85*(PTS-STARTPTS)[c];"
       "[0:v]trim=start=5.45,setpts=0.82*(PTS-STARTPTS)[d];"
       "[a][b][c][d]concat=n=4:v=1:a=0,"
-      "crop=w=iw/1.78:h=ih:x='(iw-ow)*0.52+9*sin(t*42)':y='6*cos(t*35)',"
+      "crop=w=iw/1.78:h=ih:x='(iw-ow)*0.52+if(between(t,4.6,5.5),14*sin(t*90),0)':y='if(between(t,4.6,5.5),8*cos(t*85),0)',"
       "scale=1080:1920,"
       "eq=contrast=1.32:saturation=1.48:brightness=-0.018,"
       "unsharp=5:5:0.9,"
@@ -56,7 +56,7 @@ def main():
       "drawbox=x=iw/2:y=0:w=iw/6:h=ih:color=black@0.78:t=fill:enable='lt(t,0.17)',"
       "drawbox=x=2*iw/3:y=0:w=iw/6:h=ih:color=black@0.78:t=fill:enable='lt(t,0.17)',"
       "drawbox=x=5*iw/6:y=0:w=iw/6:h=ih:color=black@0.78:t=fill:enable='lt(t,0.17)',"
-      "eq=brightness='if(lt(mod(t,2.0),0.055),0.82,if(lt(mod(t,2.0),0.095),-0.28,0))':eval=frame,"
+      "eq=brightness='if(between(t,4.92,5.02),0.72,if(between(t,5.02,5.10),-0.18,0))':eval=frame,"
       "fps=30,setsar=1,format=yuv420p[v]"
     )
     main = "_goal_velocity_shutter.mp4"

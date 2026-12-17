@@ -65,7 +65,7 @@ jobs:
               add(st,bass)
           for k in range(int(duration/beat)):
               st=k*beat
-              f=notes[(int(st/2.5))%len(notes]*2
+              f=notes[(int(st/2.5))%len(notes)]*2
               tt=np.arange(int(.32*sr))/sr
               lead=(np.sin(2*np.pi*f*tt)+.45*np.sin(2*np.pi*f*1.5*tt))*np.exp(-tt*5)*.13
               add(st+.05,lead)
@@ -95,7 +95,7 @@ jobs:
             -ss 37 -t 5 -i source.webm \
             -i original_hype_beat.wav \
             -filter_complex "
-            [0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,zoompan=z='min(zoom+0.00065,1.10)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=30,eq=contrast=1.22:saturation=1.42:brightness=-0.018,unsharp=7:7:0.9:5:5:0.3,vignette=PI/5,setsar=1,format=yuv420p[v0];
+            [0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,zoompan=z='min(zoom+0.00065,1.10)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=30,eq=contrast=1.22:saturation=1.42:brightness=-0.018,unsharp=7:7:0.9:5:5:0.3,vignette=PI/5,setsar=1,format=yuv420p[v0];
             [1:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,zoompan=z='min(zoom+0.0009,1.13)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=30,eq=contrast=1.24:saturation=1.45:brightness=-0.02,unsharp=7:7:0.9:5:5:0.3,vignette=PI/5,setsar=1,format=yuv420p[v1];
             [2:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,zoompan=z='min(zoom+0.00075,1.11)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=30,eq=contrast=1.23:saturation=1.44:brightness=-0.018,unsharp=7:7:0.9:5:5:0.3,vignette=PI/5,setsar=1,format=yuv420p[v2];
             [3:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,zoompan=z='min(zoom+0.001,1.14)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=30,eq=contrast=1.25:saturation=1.46:brightness=-0.02,unsharp=7:7:0.9:5:5:0.3,vignette=PI/5,setsar=1,format=yuv420p[v3];

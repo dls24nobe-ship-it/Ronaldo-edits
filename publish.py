@@ -12,6 +12,9 @@ def required(name):
     if not value: raise SystemExit(f"Missing GitHub secret: {name}")
     return value
 def main():
+    privacy = sys.argv[1] if len(sys.argv) > 1 else "unlisted"
+    if privacy not in {"unlisted", "private", "public"}:
+        raise SystemExit("Privacy must be unlisted, private, or public.")
     subprocess.run([sys.executable,"rights_gate.py"],check=True)
     subprocess.run([sys.executable,"quality_check.py"],check=True)
     client_id=required("YOUTUBE_CLIENT_ID")
@@ -32,8 +35,9 @@ def main():
         raise SystemExit("OAuth token does not authorize the configured YOUTUBE_CHANNEL_ID. Upload blocked.")
     digest=hashlib.sha256(VIDEO.read_bytes()).hexdigest()
     state=json.loads(STATE.read_text()) if STATE.exists() else {"published":[]}
-    if any(x.get("sha256")==digest for x in state["published"]):
-        print("This exact video file has already been published. Skipping duplicate upload.")
+    state.setdefault("pending", [])
+    if any(x.get("sha256")==digest for x in state["published"] + state["pending"]):
+        print("This exact video is already uploaded or published. Skipping duplicate upload.")
         return
     rights=json.loads((ROOT/"rights_manifest.json").read_text(encoding="utf-8"))
     credits=[]
@@ -47,7 +51,7 @@ def main():
     if credits: description+="\n\nCredits:\n"+"\n".join(credits)
     description+="\n\n<!-- ronaldo-edits-sha256:"+digest+" -->"
     metadata={"snippet":{"title":title,"description":description,"categoryId":"17","tags":["Cristiano Ronaldo","Ronaldo","football","soccer","shorts"]},
-              "status":{"privacyStatus":"public","selfDeclaredMadeForKids":False}}
+              "status":{"privacyStatus":privacy,"selfDeclaredMadeForKids":False}}
     size=VIDEO.stat().st_size
     start=requests.post(API+"/upload/youtube/v3/videos",params={"uploadType":"resumable","part":"snippet,status"},
         headers={**headers,"Content-Type":"application/json; charset=UTF-8",
@@ -61,8 +65,13 @@ def main():
     uploaded.raise_for_status()
     result=uploaded.json();video_id=result.get("id")
     if not video_id: raise SystemExit("YouTube upload response did not contain a video ID.")
-    state.setdefault("published",[]).append({"sha256":digest,"video_id":video_id,"url":"https://youtube.com/shorts/"+video_id,"published_at":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),"title":title})
+    record={"sha256":digest,"video_id":video_id,"url":"https://youtube.com/shorts/"+video_id,"uploaded_at":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),"title":title,"privacy":privacy}
+    if privacy == "public":
+        record["published_at"]=record["uploaded_at"]
+        state.setdefault("published",[]).append(record)
+    else:
+        state.setdefault("pending",[]).append(record)
     STATE.parent.mkdir(parents=True,exist_ok=True)
     STATE.write_text(json.dumps(state,indent=2,ensure_ascii=False),encoding="utf-8")
-    print("PUBLISHED:", "https://youtube.com/shorts/"+video_id)
+    print(privacy.upper()+":", "https://youtube.com/shorts/"+video_id)
 if __name__=="__main__": main()

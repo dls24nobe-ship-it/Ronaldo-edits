@@ -1,6 +1,7 @@
 """Upload one quality-checked, rights-cleared Short to the authorized YouTube channel."""
 from __future__ import annotations
 import hashlib,json,os,sys,time,subprocess
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import requests
 ROOT=Path(__file__).parent
@@ -65,7 +66,7 @@ def main():
     uploaded.raise_for_status()
     result=uploaded.json();video_id=result.get("id")
     if not video_id: raise SystemExit("YouTube upload response did not contain a video ID.")
-    record={"sha256":digest,"video_id":video_id,"url":"https://youtube.com/shorts/"+video_id,"uploaded_at":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),"title":title,"privacy":privacy}
+    record={"sha256":digest,"video_id":video_id,"url":"https://youtube.com/shorts/"+video_id,"uploaded_at":time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()),"release_date_kabul":datetime.now(timezone(timedelta(hours=4, minutes=30))).date().isoformat(),"title":title,"privacy":privacy}
     if privacy == "public":
         record["published_at"]=record["uploaded_at"]
         state.setdefault("published",[]).append(record)

@@ -1,6 +1,6 @@
 """Beat-synced cinematic Shorts renderer. Uses only locally approved media."""
 from __future__ import annotations
-import argparse, json, random, shutil, subprocess
+import argparse, json, shutil, subprocess
 from pathlib import Path
 import librosa
 import numpy as np
@@ -78,7 +78,7 @@ def main():
         effect=item.get("effect",cfg.get("look","cinematic"))
         dest=OUT/f"edit_{idx:03}.mp4"
         vf=video_filter(effect,speed,segment_duration)
-        run(["ffmpeg","-y","-ss",str(trim),"-i",str(src),"-t",str(segment_duration*speed),
+        run(["ffmpeg","-y","-stream_loop","-1","-ss",str(trim),"-i",str(src),"-t",str(segment_duration*speed),
              "-vf",vf,"-an","-c:v","libx264","-preset","medium","-crf","19",
              "-pix_fmt","yuv420p","-r","30",str(dest)])
         segments.append(dest)

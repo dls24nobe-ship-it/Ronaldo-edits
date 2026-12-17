@@ -18,6 +18,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg python3
+      - name: Install tracking dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install ultralytics opencv-python-headless numpy
       - name: Download Ronaldo footage
         run: |
           curl -L --fail --retry 5 --retry-delay 3 "https://upload.wikimedia.org/wikipedia/commons/7/77/All_48_goals_of_Cristiano_Ronaldo%2C_in_35_league_matches_for_Real_Madrid_%282014-15%29.ogv" -o goals.ogv

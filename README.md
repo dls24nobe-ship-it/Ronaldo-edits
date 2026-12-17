@@ -47,6 +47,13 @@ python discover.py --limit 120
 ```
 7. Open `output/candidates.csv` or `output/candidates.json` and review candidate rights manually.
 
+## Clip editor (browser UI)
+Install dependencies, then start the local editor:
+\`\`\`powershell
+streamlit run editor.py
+\`\`\`
+Choose approved clips, set their order, trim points, playback speed and color look, select the licensed music registered in the manifest, and render a 1080p vertical Short. The editor runs locally; it is not a hosted public website.
+
 ## Rendering
 Put only footage you own or have written permission to reuse in `approved_clips/`. Put original or appropriately licensed music in `assets/music/`. Copy `rights_manifest.example.json` to `rights_manifest.json`, then fill in the exact filenames and rights details. Run:
 ```powershell

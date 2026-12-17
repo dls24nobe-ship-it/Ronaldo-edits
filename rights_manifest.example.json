@@ -1,0 +1,20 @@
+{
+  "clips": [
+    {
+      "filename": "ronaldo_clip_01.mp4",
+      "rights_status": "permission_granted",
+      "rights_holder": "Rights holder",
+      "permission_reference": "Written permission or license URL",
+      "allowed_platforms": ["YouTube"],
+      "commercial_use": false
+    }
+  ],
+  "music": {
+    "filename": "licensed_track.mp3",
+    "rights_status": "licensed",
+    "rights_holder": "Music creator/provider",
+    "permission_reference": "License URL or written permission",
+    "allowed_platforms": ["YouTube"],
+    "commercial_use": false
+  }
+}

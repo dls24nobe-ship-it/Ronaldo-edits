@@ -1,6 +1,7 @@
 """Promote the latest rights-checked unlisted Short to public at the scheduled time."""
 from __future__ import annotations
 import json, os, time
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import requests
 
@@ -23,7 +24,11 @@ def main() -> None:
     pending = state.get("pending", [])
     if not pending:
         raise SystemExit("No pending unlisted Short found. Nothing was made public.")
-    item = pending[-1]
+    today_kabul = datetime.now(timezone(timedelta(hours=4, minutes=30))).date().isoformat()
+    todays = [entry for entry in pending if entry.get("release_date_kabul") == today_kabul]
+    if not todays:
+        raise SystemExit("No unlisted Short uploaded for today in Kabul time; refusing to make an older video public.")
+    item = todays[-1]
 
     token_response = requests.post(
         "https://oauth2.googleapis.com/token",
@@ -83,7 +88,7 @@ def main() -> None:
     item["privacy"] = "public"
     item["published_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     state.setdefault("published", []).append(item)
-    state["pending"] = pending[:-1]
+    state["pending"] = [entry for entry in pending if entry is not item]
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
 

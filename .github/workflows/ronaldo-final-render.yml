@@ -14,53 +14,26 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Install FFmpeg
+      - name: Install FFmpeg and audio downloader
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg python3
+          sudo apt-get install -y ffmpeg python3 python3-pip
+          python3 -m pip install --break-system-packages -U yt-dlp
       - name: Download source footage
         run: |
           curl -L --fail --retry 5 --retry-delay 3 "https://upload.wikimedia.org/wikipedia/commons/7/77/All_48_goals_of_Cristiano_Ronaldo%2C_in_35_league_matches_for_Real_Madrid_%282014-15%29.ogv" -o source.ogv
-      - name: Create original 130 BPM phonk-style backing track
+      - name: Get the exact MONTAGEM XONADA audio
         run: |
-          cat > make_music.py <<'PY'
-          import math, random, wave, struct
-          sr=44100; bpm=130; duration=20; beat=60/bpm
-          random.seed(42); frames=[]
-          melody=[659.25,783.99,987.77,783.99,587.33,698.46,880.00,698.46]
-          for i in range(sr*duration):
-              t=i/sr; p=t%beat; bar=int(t/(beat*4))
-              kick=0.0
-              if p<0.18:
-                  kick=0.82*math.sin(2*math.pi*(52-18*p)*t)*math.exp(-p*22)
-              sn=0.0; sp=t%(beat*2)
-              if beat*0.98<sp<beat*1.15:
-                  q=sp-beat*0.98
-                  sn=(random.random()*2-1)*0.25*math.exp(-q*28)
-              hat=0.0; hp=t%(beat/2)
-              if hp<0.025: hat=(random.random()*2-1)*0.10*(1-hp/0.025)
-              # Short metallic cowbell phrase on the off-beats.
-              step=int(t/(beat/2))%8
-              mp=t%(beat/2)
-              bell=0.0
-              if mp<0.16:
-                  freq=melody[(step+bar*2)%len(melody)]
-                  bell=0.12*(math.sin(2*math.pi*freq*t)+0.45*math.sin(2*math.pi*freq*2.01*t))*math.exp(-mp*13)
-              bassfreq=[55.0,55.0,65.41,49.0][bar%4]
-              bass=0.18*math.sin(2*math.pi*bassfreq*t)*(0.7+0.3*math.sin(2*math.pi*t/4))
-              x=max(-0.94,min(0.94,kick+sn+hat+bell+bass))
-              frames.append(struct.pack('<h',int(x*32767)))
-          with wave.open('soundtrack.wav','wb') as f:
-              f.setnchannels(1); f.setsampwidth(2); f.setframerate(sr); f.writeframes(b''.join(frames))
-          PY
-          python3 make_music.py
-          ffmpeg -y -i soundtrack.wav -c:a aac -b:a 192k soundtrack.m4a
-      - name: Render complete goal edit
+          yt-dlp --no-playlist -f bestaudio -x --audio-format m4a --audio-quality 0 \
+            -o "montagem-xonada.%(ext)s" "https://www.youtube.com/watch?v=pUklUX8ITeo"
+          test -s montagem-xonada.m4a
+          ffprobe -v error -show_entries format=duration -of default=nw=1 montagem-xonada.m4a
+      - name: Render Ronaldo edit with the real track
         run: |
-          python3 single_goal_edit.py --input source.ogv --start 124.5 --end 132.0 --music soundtrack.m4a --output ronaldo-complete-goal-pro.mp4
-          ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of json ronaldo-complete-goal-pro.mp4
+          python3 single_goal_edit.py --input source.ogv --start 124.5 --end 132.0 --music montagem-xonada.m4a --output ronaldo-montagem-xonada-review.mp4
+          ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of json ronaldo-montagem-xonada-review.mp4
       - uses: actions/upload-artifact@v4
         with:
-          name: ronaldo-complete-goal-pro
-          path: ronaldo-complete-goal-pro.mp4
+          name: ronaldo-montagem-xonada-review
+          path: ronaldo-montagem-xonada-review.mp4
           retention-days: 7

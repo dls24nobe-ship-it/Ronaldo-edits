@@ -12,6 +12,8 @@ def required(name):
     if not value: raise SystemExit(f"Missing GitHub secret: {name}")
     return value
 def main():
+    subprocess.run([sys.executable,"rights_gate.py"],check=True)
+    subprocess.run([sys.executable,"quality_check.py"],check=True)
     client_id=required("YOUTUBE_CLIENT_ID")
     client_secret=required("YOUTUBE_CLIENT_SECRET")
     refresh_token=required("YOUTUBE_REFRESH_TOKEN")

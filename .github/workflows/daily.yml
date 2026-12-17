@@ -2,7 +2,7 @@ name: Ronaldo Shorts Daily
 on:
   workflow_dispatch:
   schedule:
-    - cron: "30 15 * * *"
+    - cron: "0 13 * * *"
 permissions:
   contents: write
   actions: write
@@ -85,7 +85,7 @@ jobs:
       - name: Quality control
         if: steps.readiness.outputs.ready == 'true'
         run: python quality_check.py
-      - name: Upload as unlisted at 8:00 PM Kabul
+      - name: Upload as unlisted before 8:00 PM Kabul
         if: steps.readiness.outputs.ready == 'true'
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}

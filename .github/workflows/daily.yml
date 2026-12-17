@@ -1,5 +1,7 @@
 name: Ronaldo Shorts Daily
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
   schedule:
     # Daily at 12:30 UTC. Change this cron later if you prefer another time.

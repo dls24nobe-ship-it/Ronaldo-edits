@@ -1,0 +1,29 @@
+name: Validate automation code
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*.py'
+      - 'requirements.txt'
+      - '.github/workflows/test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Python syntax
+        run: python -m compileall -q .
+      - name: JSON templates
+        run: |
+          python -m json.tool rights_manifest.example.json > /dev/null
+          python -m json.tool publish_config.example.json > /dev/null
+      - name: JavaScript syntax
+        run: node --check app.js

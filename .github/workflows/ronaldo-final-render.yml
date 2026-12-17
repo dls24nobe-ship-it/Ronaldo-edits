@@ -14,22 +14,17 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Install FFmpeg and audio downloader
+      - name: Install FFmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg python3 python3-pip
-          python3 -m pip install --break-system-packages -U yt-dlp
+          sudo apt-get install -y ffmpeg python3
       - name: Download source footage
         run: |
           curl -L --fail --retry 5 --retry-delay 3 "https://upload.wikimedia.org/wikipedia/commons/7/77/All_48_goals_of_Cristiano_Ronaldo%2C_in_35_league_matches_for_Real_Madrid_%282014-15%29.ogv" -o source.ogv
-      - name: Validate supplied MONTAGEM XONADA audio
+      - name: Render silent Ronaldo edit synced to MONTAGEM XONADA beat grid (130 BPM)
         run: |
-          test -s assets/montagem-xonada.m4a || { echo "Missing assets/montagem-xonada.m4a. Add your legally obtained audio file to this path, then rerun."; exit 1; }
-          ffprobe -v error -show_entries format=duration -of default=nw=1 assets/montagem-xonada.m4a
-      - name: Render Ronaldo edit with the real track
-        run: |
-          python3 single_goal_edit.py --input source.ogv --start 124.5 --end 132.0 --music assets/montagem-xonada.m4a --output ronaldo-montagem-xonada-review.mp4
-          ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of json ronaldo-montagem-xonada-review.mp4
+          python3 single_goal_edit.py --input source.ogv --start 124.5 --end 132.0 --bpm 130 --output ronaldo-montagem-xonada-beat-sync-silent.mp4
+          ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of json ronaldo-montagem-xonada-beat-sync-silent.mp4
       - uses: actions/upload-artifact@v4
         with:
           name: ronaldo-montagem-xonada-review
